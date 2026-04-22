@@ -4,13 +4,13 @@ import type { BudgetActions, BudgetState } from "../reducers/budget-reducer.ts";
 import type { Dispatch, ReactNode } from "react";
 
 type BudgetContextProps = {
-	state: BudgetState;
-	dispatch: Dispatch<BudgetActions>
-}
+  state: BudgetState;
+  dispatch: Dispatch<BudgetActions>;
+};
 
 type BudgetProviderProps = {
-	children: ReactNode;
-}
+  children: ReactNode;
+};
 
 // Crear el contexto
 export const BudgetContext = createContext<BudgetContextProps>(null!);
