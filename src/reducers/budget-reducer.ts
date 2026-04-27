@@ -1,3 +1,6 @@
+import { v4 as uuidv4 } from "uuid";
+import type { DraftExpense, Expense } from "../types";
+
 // Tipo acciones
 export type BudgetActions =
   | {
@@ -9,18 +12,31 @@ export type BudgetActions =
     }
   | {
       type: "close-modal";
+    }
+  | {
+      type: "add-expense";
+      payload: { expense: DraftExpense };
     };
 
 // Tipo Estado Inicial
 export type BudgetState = {
   budget: number;
   modal: boolean;
+  expenses: Expense[];
 };
 
 // Estado Inicial
 export const initialState: BudgetState = {
   budget: 0,
   modal: false,
+  expenses: [],
+};
+
+const createExpense = (draftExpense: DraftExpense): Expense => {
+  return {
+    ...draftExpense,
+    id: uuidv4(),
+  }
 };
 
 // Reducer
@@ -44,6 +60,12 @@ export const budgetReducer = (
         ...state,
         modal: false,
       };
+    case "add-expense":
+      const expense = createExpense(action.payload.expense);
+      return {
+        ...state,
+        expenses: [...state.expenses, expense]
+      }
     default:
       return state;
   }
