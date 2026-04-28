@@ -6,6 +6,7 @@ import "react-calendar/dist/Calendar.css";
 import type { DraftExpense, Value } from "../types";
 import type { ChangeEvent, SubmitEvent } from "react";
 import ErrorMessage from "./ErrorMessage";
+import { useBudget } from "../hooks/useBudget";
 
 export default function ExpenseForm() {
   const [expense, setExpense] = useState<DraftExpense>({
@@ -16,6 +17,8 @@ export default function ExpenseForm() {
   });
 
   const [error, setError] = useState<string>("");
+
+  const { dispatch } = useBudget();
 
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -43,6 +46,15 @@ export default function ExpenseForm() {
       setError("Todos los campos son obligatorios");
       return;
     }
+    // Agregar un nuevo gasto
+    dispatch({ type: "add-expense", payload: { expense } });
+    // Limpiar el formulario
+    setExpense({
+      amount: 0,
+      expenseName: "",
+      category: "",
+      date: new Date(),
+    });
   };
 
   return (
