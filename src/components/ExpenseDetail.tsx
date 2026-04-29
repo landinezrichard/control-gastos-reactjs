@@ -11,12 +11,15 @@ import type { Expense } from "../types";
 import { formatDate } from "../helpers";
 import AmountDisplay from "./AmountDisplay";
 import { categories } from "../data/categories";
+import { useBudget } from "../hooks/useBudget";
 
 type ExpenseDetailProps = {
   expense: Expense;
 };
 
 export default function ExpenseDetail({ expense }: ExpenseDetailProps) {
+  const { dispatch } = useBudget();
+  
   const categoryInfo = useMemo(() => {
     return categories.filter((cat) => cat.id === expense.category)[0];
   }, [expense]);
@@ -33,7 +36,7 @@ export default function ExpenseDetail({ expense }: ExpenseDetailProps) {
     <TrailingActions>
       <SwipeAction
         destructive={true}
-        onClick={() => console.info("swipe action triggered")}
+        onClick={() => dispatch({ type: "remove-expense", payload: { id: expense.id } })}
       >
         Eliminar
       </SwipeAction>
@@ -43,7 +46,6 @@ export default function ExpenseDetail({ expense }: ExpenseDetailProps) {
   return (
     <SwipeableList>
       <SwipeableListItem
-        maxSwipe={30}
         leadingActions={leadingActions()}
         trailingActions={trailingActions()}
       >

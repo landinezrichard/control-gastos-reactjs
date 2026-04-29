@@ -16,6 +16,10 @@ export type BudgetActions =
   | {
       type: "add-expense";
       payload: { expense: DraftExpense };
+    }
+  | {
+      type: "remove-expense";
+      payload: { id: Expense["id"] };
     };
 
 // Tipo Estado Inicial
@@ -66,6 +70,11 @@ export const budgetReducer = (
         ...state,
         expenses: [...state.expenses, expense],
         modal: false,
+      };
+    case "remove-expense":
+      return {
+        ...state,
+        expenses: state.expenses.filter((e) => e.id !== action.payload.id),
       };
     default:
       return state;
