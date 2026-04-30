@@ -38,11 +38,21 @@ export type BudgetState = {
   editingId: Expense["id"];
 };
 
+const initialBudget = () => {
+  const budgetFromLocalStorage = localStorage.getItem("budget");
+  return budgetFromLocalStorage ? Number(budgetFromLocalStorage) : 0;
+};
+
+const expensesFromLocalStorage = () => {
+  const expensesFromLocalStorage = localStorage.getItem("expenses");
+  return expensesFromLocalStorage ? JSON.parse(expensesFromLocalStorage) : [];
+};
+
 // Estado Inicial
 export const initialState: BudgetState = {
-  budget: 0,
+  budget: initialBudget(),
   modal: false,
-  expenses: [],
+  expenses: expensesFromLocalStorage(),
   editingId: "",
 };
 
