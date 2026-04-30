@@ -19,14 +19,18 @@ type ExpenseDetailProps = {
 
 export default function ExpenseDetail({ expense }: ExpenseDetailProps) {
   const { dispatch } = useBudget();
-  
+
   const categoryInfo = useMemo(() => {
     return categories.filter((cat) => cat.id === expense.category)[0];
   }, [expense]);
 
   const leadingActions = () => (
     <LeadingActions>
-      <SwipeAction onClick={() => console.info("swipe action triggered")}>
+      <SwipeAction
+        onClick={() =>
+          dispatch({ type: "get-expense-by-id", payload: { id: expense.id } })
+        }
+      >
         Actualizar
       </SwipeAction>
     </LeadingActions>
@@ -36,7 +40,9 @@ export default function ExpenseDetail({ expense }: ExpenseDetailProps) {
     <TrailingActions>
       <SwipeAction
         destructive={true}
-        onClick={() => dispatch({ type: "remove-expense", payload: { id: expense.id } })}
+        onClick={() =>
+          dispatch({ type: "remove-expense", payload: { id: expense.id } })
+        }
       >
         Eliminar
       </SwipeAction>

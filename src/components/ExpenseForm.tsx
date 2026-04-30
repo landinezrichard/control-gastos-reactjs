@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { categories } from "../data/categories";
 import DatePicker from "react-date-picker";
 import "react-date-picker/dist/DatePicker.css";
@@ -18,7 +18,16 @@ export default function ExpenseForm() {
 
   const [error, setError] = useState<string>("");
 
-  const { dispatch } = useBudget();
+  const { dispatch, state } = useBudget();
+
+  useEffect(() => {
+    if (state.editingId) {
+      const editingExpense = state.expenses.filter(
+        (currentExpense) => currentExpense.id === state.editingId,
+      )[0];
+      setExpense(editingExpense);
+    }
+  }, [state.editingId]);
 
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -46,8 +55,15 @@ export default function ExpenseForm() {
       setError("Todos los campos son obligatorios");
       return;
     }
-    // Agregar un nuevo gasto
-    dispatch({ type: "add-expense", payload: { expense } });
+    // Agregar o actualizar gasto
+    if (state.editingId) {
+      dispatch({
+        type: "update-expense",
+        payload: { expense: { id: state.editingId, ...expense } },
+      });
+    } else {
+      dispatch({ type: "add-expense", payload: { expense } });
+    }
     // Limpiar el formulario
     setExpense({
       amount: 0,
@@ -60,7 +76,7 @@ export default function ExpenseForm() {
   return (
     <form className="space-y-5" onSubmit={handleSubmit}>
       <legend className="uppercase text-center text-2xl font-black border-b-4 border-blue-500 py-2">
-        Nuevo Gasto
+        {state.editingId ? "Actualizar Gasto" : "Nuevo Gasto"}
       </legend>
 
       {error && <ErrorMessage>{error}</ErrorMessage>}
@@ -130,11 +146,21 @@ export default function ExpenseForm() {
         />
       </div>
 
-      <input
-        type="submit"
-        className="bg-blue-600 cursor-pointer w-full p-2 text-white uppercase font-bold rounded-lg"
-        value={"Registrar Gasto"}
-      />
+      <div className="flex flex-col justify-center items-center gap-4 md:flex-row">
+        <input
+          type="submit"
+          className="bg-blue-600 cursor-pointer w-full p-2 text-white uppercase font-bold rounded-lg md:max-w-[300px] md:order-2"
+          value={state.editingId ? "Guardar Cambios" : "Registrar Gasto"}
+        />
+
+        <button
+          className="bg-pink-600 w-full p-2 text-white uppercase font-bold hover:bg-pink-700 cursor-pointer transition-colors rounded-lg md:max-w-[300px] md:order-1"
+          onClick={() => dispatch({ type: "close-modal" })}
+          type="button"
+        >
+          Cancelar
+        </button>
+      </div>
     </form>
   );
 }
