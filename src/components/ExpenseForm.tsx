@@ -17,8 +17,9 @@ export default function ExpenseForm() {
   });
 
   const [error, setError] = useState<string>("");
+  const [previousAmount, setPreviousAmount] = useState<number>(0);
 
-  const { dispatch, state } = useBudget();
+  const { dispatch, state, remainingBudget } = useBudget();
 
   useEffect(() => {
     if (state.editingId) {
@@ -26,6 +27,7 @@ export default function ExpenseForm() {
         (currentExpense) => currentExpense.id === state.editingId,
       )[0];
       setExpense(editingExpense);
+      setPreviousAmount(editingExpense.amount);
     }
   }, [state.editingId]);
 
@@ -55,6 +57,13 @@ export default function ExpenseForm() {
       setError("Todos los campos son obligatorios");
       return;
     }
+
+    // Validar limite presupuesto
+    if (expense.amount - previousAmount > remainingBudget) {
+      setError("El monto del gasto exede el presupuesto disponible");
+      return;
+    }
+
     // Agregar o actualizar gasto
     if (state.editingId) {
       dispatch({
@@ -64,6 +73,7 @@ export default function ExpenseForm() {
     } else {
       dispatch({ type: "add-expense", payload: { expense } });
     }
+
     // Limpiar el formulario
     setExpense({
       amount: 0,
@@ -71,6 +81,8 @@ export default function ExpenseForm() {
       category: "",
       date: new Date(),
     });
+
+    setPreviousAmount(0);
   };
 
   return (

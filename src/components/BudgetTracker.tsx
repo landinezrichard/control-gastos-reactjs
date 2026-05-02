@@ -1,22 +1,25 @@
-import { useMemo } from "react";
+import { buildStyles, CircularProgressbar } from "react-circular-progressbar";
+import "react-circular-progressbar/dist/styles.css";
 import AmountDisplay from "./AmountDisplay";
 import { useBudget } from "../hooks/useBudget";
 
 export default function BudgetTracker() {
-  const { state } = useBudget();
+  const { state, totalExpenses, remainingBudget } = useBudget();
 
-  const totalExpenses = useMemo(() => {
-    return state.expenses.reduce((total, expense) => total + expense.amount, 0);
-  }, [state.expenses]);
-
-  const remainingBudget = useMemo(() => {
-    return state.budget - totalExpenses;
-  }, [state.budget, totalExpenses]);
+  const percentage = Number(((totalExpenses / state.budget) * 100).toFixed(2));
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
       <div className="flex justify-center">
-        <img src="/grafico.jpg" alt="Gráfica de gastos" />
+        <CircularProgressbar
+          value={percentage}
+          styles={buildStyles({
+            pathColor: percentage === 100 ? "#DC2626" : "#3b82f6",
+            trailColor: "#F5F5F5",
+            textColor: percentage === 100 ? "#DC2626" : "#3b82f6",
+          })}
+          text={`${percentage}%`}
+        />
       </div>
 
       <div className="flex flex-col justify-center items-center gap-8">
