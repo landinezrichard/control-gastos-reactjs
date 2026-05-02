@@ -28,6 +28,9 @@ export type BudgetActions =
   | {
       type: "update-expense";
       payload: { expense: Expense };
+    }
+  | {
+      type: "reset-app";
     };
 
 // Tipo Estado Inicial
@@ -113,6 +116,12 @@ export const budgetReducer = (
         ),
         modal: false,
         editingId: "",
+      };
+    case "reset-app":
+      return {
+        ...state,
+        budget: 0,
+        expenses: [],
       };
     default:
       return state;

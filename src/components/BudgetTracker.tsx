@@ -4,7 +4,7 @@ import AmountDisplay from "./AmountDisplay";
 import { useBudget } from "../hooks/useBudget";
 
 export default function BudgetTracker() {
-  const { state, totalExpenses, remainingBudget } = useBudget();
+  const { state, totalExpenses, remainingBudget, dispatch } = useBudget();
 
   const percentage = Number(((totalExpenses / state.budget) * 100).toFixed(2));
 
@@ -26,6 +26,7 @@ export default function BudgetTracker() {
         <button
           type="button"
           className="bg-pink-600 w-full p-2 text-white uppercase font-bold cursor-pointer hover:bg-pink-700 transition-colors rounded-lg"
+          onClick={() => dispatch({ type: "reset-app" })}
         >
           Resetear App
         </button>
