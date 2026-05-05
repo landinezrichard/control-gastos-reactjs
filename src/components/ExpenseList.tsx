@@ -5,7 +5,16 @@ import ExpenseDetail from "./ExpenseDetail";
 export default function ExpenseList() {
   const { state } = useBudget();
 
-  const isEmpty = useMemo(() => state.expenses.length === 0, [state.expenses]);
+  const filteredExpenses = state.currentCategory
+    ? state.expenses.filter(
+        (expense) => expense.category === state.currentCategory,
+      )
+    : state.expenses;
+
+  const isEmpty = useMemo(
+    () => filteredExpenses.length === 0,
+    [filteredExpenses],
+  );
 
   return (
     <div className="mt-10">
@@ -14,15 +23,15 @@ export default function ExpenseList() {
           No hay gastos registrados
         </p>
       ) : (
-        <>
+        <div className="bg-white shadow-lg rounded-lg pt-2.5">
           <h2 className="text-center text-gray-600 font-bold text-2xl my-5">
             Listado de Gastos
           </h2>
 
-          {state.expenses.map((expense) => (
+          {filteredExpenses.map((expense) => (
             <ExpenseDetail key={expense.id} expense={expense} />
           ))}
-        </>
+        </div>
       )}
     </div>
   );

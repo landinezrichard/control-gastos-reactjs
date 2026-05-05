@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from "uuid";
-import type { DraftExpense, Expense } from "../types";
+import type { DraftExpense, Expense, Category } from "../types";
 
 // Tipo acciones
 export type BudgetActions =
@@ -31,6 +31,10 @@ export type BudgetActions =
     }
   | {
       type: "reset-app";
+    }
+  | {
+      type: "add-filter-category";
+      payload: { id: Category["id"] };
     };
 
 // Tipo Estado Inicial
@@ -39,6 +43,7 @@ export type BudgetState = {
   modal: boolean;
   expenses: Expense[];
   editingId: Expense["id"];
+  currentCategory: Category["id"];
 };
 
 const initialBudget = () => {
@@ -57,6 +62,7 @@ export const initialState: BudgetState = {
   modal: false,
   expenses: expensesFromLocalStorage(),
   editingId: "",
+  currentCategory: "",
 };
 
 const createExpense = (draftExpense: DraftExpense): Expense => {
@@ -122,6 +128,11 @@ export const budgetReducer = (
         ...state,
         budget: 0,
         expenses: [],
+      };
+    case "add-filter-category":
+      return {
+        ...state,
+        currentCategory: action.payload.id,
       };
     default:
       return state;
